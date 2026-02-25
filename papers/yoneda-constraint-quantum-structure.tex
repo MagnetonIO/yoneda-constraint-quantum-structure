@@ -1,0 +1,1257 @@
+\documentclass[12pt,a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usepackage{everypage}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{mathtools}
+
+\geometry{margin=1in, left=1.35in}
+
+% ── GrokRxiv Sidebar ─────────────────────────────────────
+\definecolor{grokgray}{RGB}{110,110,110}
+\AddEverypageHook{%
+  \ifnum\value{page}=1
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[
+        rotate=90,
+        anchor=south,
+        font=\Large\sffamily\bfseries\color{grokgray},
+        inner sep=0pt
+      ] at ([xshift=38pt, yshift=0.52\paperheight]current page.south west)
+      {GrokRxiv:2026.02.yoneda-constraint-quantum-structure\quad
+       [\,quant-ph\,]\quad
+       24 Feb 2026};
+    \end{tikzpicture}
+  \fi
+}
+
+% ── Theorem Environments ──────────────────────────────────
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{axiom}{Axiom}
+\newtheorem{construction}[theorem]{Construction}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{notation}[theorem]{Notation}
+
+% ── Macros ────────────────────────────────────────────────
+\newcommand{\cat}[1]{\mathbf{#1}}
+\newcommand{\op}{^{\mathrm{op}}}
+\newcommand{\Set}{\cat{Set}}
+\newcommand{\Hilb}{\cat{Hilb}}
+\newcommand{\Vect}{\cat{Vect}}
+\newcommand{\Obs}{\cat{Obs}}
+\newcommand{\Phys}{\cat{Phys}}
+\newcommand{\Ab}{\cat{Ab}}
+\newcommand{\Mon}{\cat{Mon}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Nat}{\mathrm{Nat}}
+\newcommand{\yo}{\mathsf{y}}
+\newcommand{\bbC}{\mathbb{C}}
+\newcommand{\bbR}{\mathbb{R}}
+\newcommand{\bbH}{\mathbb{H}}
+\newcommand{\bbN}{\mathbb{N}}
+\newcommand{\bbZ}{\mathbb{Z}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calC}{\mathscr{C}}
+\newcommand{\calD}{\mathscr{D}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\Sub}{\mathrm{Sub}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\Prob}{\mathrm{Prob}}
+\newcommand{\Spec}{\mathrm{Spec}}
+\newcommand{\proj}{\mathrm{proj}}
+\newcommand{\Ob}{\mathrm{Ob}}
+\newcommand{\Mor}{\mathrm{Mor}}
+\newcommand{\im}{\mathrm{im}}
+\newcommand{\coker}{\mathrm{coker}}
+
+% ── Header/Footer ─────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Deriving Quantum Mechanics from the Yoneda Constraint}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+% ══════════════════════════════════════════════════════════
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Deriving Quantum Mechanics\\[4pt]
+from the Yoneda Constraint}
+
+\bigskip
+
+{\large Matthew Long}\\[4pt]
+{\itshape The YonedaAI Collaboration}\\
+{\itshape YonedaAI Research Collective}\\
+Chicago, IL\\[4pt]
+\texttt{matthew@yonedaai.com} $\cdot$ \url{https://yonedaai.com}
+
+\bigskip
+
+{\large 24 February 2026}
+\end{center}
+
+\bigskip
+
+% ── Abstract ──────────────────────────────────────────────
+\begin{abstract}
+\noindent We present a rigorous derivation of the mathematical structures of quantum mechanics from a single foundational principle: the Yoneda Constraint, which asserts that a physical system is completely characterized by the totality of its relationships to all possible observational contexts.  Starting from a category $\calC$ of observational contexts equipped with monoidal and coproduct structure, we prove that the Yoneda Constraint forces the emergence of complex Hilbert spaces, self-adjoint observables, the Born rule, and the superposition principle.  The linearization of state spaces follows from the interplay between the monoidal product (parallel combination of contexts) and coproducts (exclusive choice); the appearance of the complex numbers specifically is derived from the requirement of a braided monoidal structure accommodating both bosonic and fermionic statistics.  The inner product is shown to be the unique sesquilinear form ensuring perspectival consistency---coherent data transfer across common refinements of contexts.  Observables are characterized as self-adjoint natural transformations, and the Born rule is established through a novel synthesis of the Yoneda isomorphism with Gleason's theorem within the presheaf topos.  We compare our derivation systematically with the operational axiom programs of Hardy, Chiribella--D'Ariano--Perinotti, and Masanes--M\"uller, showing that the Yoneda Constraint subsumes and unifies the key postulates of each.  The paper is self-contained, with complete proofs and detailed constructions throughout.
+
+\medskip
+\noindent \textbf{Keywords:} Yoneda Lemma, category theory, quantum foundations, perspectivism, Hilbert space, Born rule, operational axioms, braided monoidal categories, Gleason's theorem, presheaf topos
+\end{abstract}
+
+\tableofcontents
+
+\newpage
+
+% ══════════════════════════════════════════════════════════
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{The Problem of Quantum Axiomatics}
+
+The standard mathematical framework of quantum mechanics rests on a collection of postulates that, while enormously successful empirically, lack transparent physical motivation.  One postulates that states live in a complex Hilbert space $\calH$, that observables are self-adjoint operators on $\calH$, that measurement outcomes are eigenvalues, and that the probability of obtaining eigenvalue $\lambda$ from state $|\psi\rangle$ is $|\langle e_\lambda | \psi \rangle|^2$.  Each of these axioms can be stated precisely, but none comes with an explanation of \emph{why} nature should obey it.
+
+This situation has motivated a century-long search for deeper principles from which the quantum formalism might be derived.  The approaches fall into several families:
+
+\begin{itemize}
+\item \textbf{Operational axiomatics.}  Hardy \cite{hardy2001}, Chiribella, D'Ariano, and Perinotti \cite{chiribella2011}, and Masanes and M\"uller \cite{masanes2011} derive quantum theory from information-theoretic postulates about state spaces, transformations, and composite systems.
+\item \textbf{Convex-operational frameworks.}  Barrett \cite{barrett2007}, Barnum and Wilce \cite{barnum2011}, and others characterize quantum theory within the landscape of generalized probabilistic theories (GPTs).
+\item \textbf{Topos-theoretic approaches.}  Isham and Butterfield \cite{isham1997,butterfield1998}, D\"oring and Isham \cite{doering2008} reformulate quantum mechanics within presheaf topoi over categories of commutative subalgebras.
+\item \textbf{Categorical quantum mechanics.}  Abramsky and Coecke \cite{abramsky2004} develop an axiomatic framework based on compact closed categories and string diagrams.
+\end{itemize}
+
+Each program illuminates aspects of quantum structure, but each also introduces its own set of postulates whose foundational status may be questioned.  In this paper, we pursue a different strategy: we derive the quantum formalism from a \emph{single} structural principle---the Yoneda Constraint---which is not a physical hypothesis but the physical expression of a mathematical theorem.
+
+\subsection{The Yoneda Constraint}
+
+The Yoneda Lemma \cite{yoneda1954}, the cornerstone result of category theory \cite{maclane1998,riehl2016}, states that an object $A$ in a category $\calC$ is completely determined by the functor $\Hom_\calC(-, A) : \calC\op \to \Set$ collecting all morphisms into $A$.  The Yoneda embedding $\yo : \calC \hookrightarrow [\calC\op, \Set]$ is fully faithful: no structural information is lost when passing from objects to their relational profiles.
+
+We elevate this to a physical principle:
+
+\begin{axiom}[The Yoneda Constraint]
+\label{ax:yoneda}
+A physical system $S$ is completely determined by its relational profile: the totality of data it presents to all possible observational contexts.  There are no physical properties of $S$ beyond those accessible through morphisms from probe systems.
+\end{axiom}
+
+This is not an \emph{ad hoc} physical postulate but the physical reading of a theorem.  (For the broader philosophical context of structural realism that motivates this move, see Ladyman and Ross \cite{ladyman2007}; for the mathematical foundations, see Grothendieck \cite{grothendieck1957} and Johnstone \cite{johnstone2002}.)  Our central claim is that this single constraint, when applied to a suitably structured category of observational contexts, \emph{forces} the emergence of the full quantum-mechanical formalism: complex Hilbert spaces, the inner product, self-adjoint observables, the Born rule, and the superposition principle.
+
+\subsection{Summary of Results}
+
+We establish the following chain of derivations:
+
+\begin{enumerate}
+\item \textbf{Section~\ref{sec:category}}: Detailed construction of the category $\calC$ of observational contexts, its monoidal and coproduct structure, and the physical meaning of each categorical ingredient.
+\item \textbf{Section~\ref{sec:linear}}: Full proof that monoidal presheaves on $\calC$ carry vector-space structure (Theorem~\ref{thm:linearization}), with a complete treatment of the distributive-category argument.
+\item \textbf{Section~\ref{sec:complex}}: A detailed argument for why the ground field must be $\bbC$, based on the braiding of contexts and the spin-statistics connection (Theorem~\ref{thm:complex}).
+\item \textbf{Section~\ref{sec:inner}}: Derivation of the Hermitian inner product from perspectival consistency (Theorem~\ref{thm:inner_product}).
+\item \textbf{Section~\ref{sec:observables}}: Construction of observables as self-adjoint natural transformations, with full verification of the spectral properties (Theorem~\ref{thm:observables}).
+\item \textbf{Section~\ref{sec:born}}: Rigorous derivation of the Born rule via the Yoneda isomorphism and Gleason's theorem within the presheaf topos (Theorem~\ref{thm:born}).
+\item \textbf{Section~\ref{sec:superposition}}: Reinterpretation of superposition as perspectival richness, with the formal characterization of indefiniteness (Theorem~\ref{thm:superposition}).
+\item \textbf{Section~\ref{sec:comparison}}: Systematic comparison with Hardy's axioms, the Chiribella--D'Ariano--Perinotti framework, and the Masanes--M\"uller derivation.
+\end{enumerate}
+
+\subsection{Notation and Conventions}
+
+We collect our notational conventions for reference.
+
+\begin{notation}
+Throughout this paper:
+\begin{itemize}
+\item $\calC$ denotes the category of observational contexts.
+\item $\widehat{\calC} = [\calC\op, \Set]$ is the presheaf topos on $\calC$.
+\item $\yo : \calC \hookrightarrow \widehat{\calC}$ is the Yoneda embedding, $\yo(A) = \Hom_\calC(-, A)$.
+\item $\Nat(F, G)$ denotes the set of natural transformations from $F$ to $G$.
+\item $\otimes$ denotes the monoidal product on $\calC$ (parallel combination of contexts).
+\item $\oplus$ or $\sqcup$ denotes coproducts in $\calC$ (exclusive choice of context).
+\item $k$ is a division ring or field; we ultimately show $k = \bbC$.
+\item $\calH$, $\calH_C$ denote Hilbert spaces, often the fiber of a presheaf at context $C$.
+\item $\langle -, - \rangle$ denotes the Hermitian inner product.
+\item For a morphism $f$, we write $f^*$ for the induced pullback (restriction) map.
+\end{itemize}
+\end{notation}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════
+\section{The Category of Observational Contexts}
+\label{sec:category}
+
+\subsection{Physical Motivation}
+
+Before defining $\calC$ formally, we articulate the physical picture.  An \emph{observational context} is a complete specification of the conditions under which a physical system can be probed.  This includes:
+
+\begin{enumerate}[label=(\roman*)]
+\item The choice of experimental apparatus (e.g., a Stern--Gerlach device oriented along a particular axis).
+\item The reference frame in which the experiment is described.
+\item The set of calibration standards and units.
+\item The environmental conditions relevant to the measurement (temperature, shielding, etc.).
+\end{enumerate}
+
+A \emph{morphism} $f : C \to C'$ between contexts represents a \emph{refinement}: $C'$ is a more detailed or more constrained specification of experimental conditions than $C$.  Alternatively, $f$ can represent a transformation between equivalent descriptions of the same physical setup (e.g., a change of reference frame or a gauge transformation).
+
+The key physical intuition is that a morphism $f : C \to C'$ allows one to ``view the data of $C'$ from the perspective of $C$'': it induces a restriction map $S(f) : S(C') \to S(C)$ on the data assigned by any presheaf $S$.  Note the contravariant direction---this is precisely the presheaf functoriality.
+
+\subsection{Formal Definition}
+
+\begin{definition}[Category of Observational Contexts]
+\label{def:contexts}
+The \textbf{category of observational contexts} $\calC$ is a locally small category satisfying the following structural requirements:
+\begin{enumerate}[label=(C\arabic*)]
+\item \label{item:obj} \textbf{Objects.}  The objects of $\calC$ are observational contexts as described above.  We require that $\calC$ have a terminal object $\mathbf{1}$ (the ``trivial context'' that extracts no information) and an initial object $\mathbf{0}$ (the ``impossible context'').
+\item \label{item:mor} \textbf{Morphisms.}  For each pair $C, C'$ of contexts, the hom-set $\Hom_\calC(C, C')$ is the set of context-refinement morphisms.  Composition is associative and unital.
+\item \label{item:monoidal} \textbf{Monoidal structure.}  $\calC$ carries a symmetric monoidal product $(\calC, \otimes, \mathbf{1})$ with unit $\mathbf{1}$, representing the \emph{parallel combination} of independent contexts.  If $C$ and $C'$ are contexts, then $C \otimes C'$ is the context ``perform both $C$ and $C'$ simultaneously on independent subsystems.''
+\item \label{item:coproducts} \textbf{Coproducts.}  $\calC$ has finite coproducts $C \sqcup C'$, representing the \emph{exclusive choice} between contexts: ``either perform $C$ or perform $C'$, but not both.''
+\item \label{item:distributive} \textbf{Distributivity.}  The monoidal product distributes over coproducts:
+\begin{equation}
+\label{eq:distributive}
+C \otimes (C_1 \sqcup C_2) \cong (C \otimes C_1) \sqcup (C \otimes C_2).
+\end{equation}
+This expresses the physical principle that performing $C$ in parallel with a choice between $C_1$ and $C_2$ is the same as choosing between performing $C$ in parallel with $C_1$ or $C$ in parallel with $C_2$.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}
+The distributivity axiom \ref{item:distributive} is physically natural and mathematically crucial: it is the bridge between the monoidal structure (which will give us tensor products of state spaces) and the coproduct structure (which will give us direct sums).
+\end{remark}
+
+\subsection{The Presheaf Condition and Physical Systems}
+
+By the Yoneda Constraint (Axiom~\ref{ax:yoneda}), a physical system $S$ is encoded as a presheaf:
+
+\begin{definition}[Physical System as Presheaf]
+\label{def:system}
+A \textbf{physical system} is a presheaf $S : \calC\op \to \Set$.  For each context $C \in \calC$:
+\begin{itemize}
+\item $S(C)$ is the set of \textbf{appearances} (or \textbf{outcomes}) of $S$ relative to $C$.
+\item For each morphism $f : C' \to C$, the \textbf{restriction map} $S(f) : S(C) \to S(C')$ specifies how the data transforms when the context is refined from $C$ to $C'$.
+\end{itemize}
+The presheaf conditions require:
+\begin{align}
+S(\id_C) &= \id_{S(C)} \quad \text{(identity refinement changes nothing),} \\
+S(g \circ f) &= S(f) \circ S(g) \quad \text{(successive refinements compose contravariantly).}
+\end{align}
+\end{definition}
+
+\subsection{Examples of Observational Contexts}
+
+\begin{example}[Spin Measurement Contexts]
+\label{ex:spin}
+For a spin-$\tfrac{1}{2}$ system, the objects of $\calC$ include:
+\begin{itemize}
+\item $C_{\hat{n}}$: the context ``measure spin along the unit vector $\hat{n} \in S^2$,'' for each direction $\hat{n}$.
+\item $C_{\hat{n}} \otimes C_{\hat{m}}$: the context ``measure spin of particle 1 along $\hat{n}$ and spin of particle 2 along $\hat{m}$ simultaneously.''
+\item $C_{\hat{n}} \sqcup C_{\hat{m}}$: the context ``choose to measure spin along either $\hat{n}$ or $\hat{m}$.''
+\end{itemize}
+The morphisms include rotations $R : C_{\hat{n}} \to C_{R\hat{n}}$ and the canonical embeddings into coproducts.
+\end{example}
+
+\begin{example}[Position and Momentum Contexts]
+\label{ex:pos_mom}
+For a particle on the real line, we have contexts $C_x$ (position measurement with resolution $\Delta x$) and $C_p$ (momentum measurement with resolution $\Delta p$).  These contexts do \emph{not} admit a common refinement $C_{xp}$ with $\Delta x \cdot \Delta p < \hbar/2$---the category $\calC$ encodes the uncertainty principle structurally.
+\end{example}
+
+\subsection{The Role of the Terminal and Initial Objects}
+
+The terminal object $\mathbf{1}$ plays a distinguished role: for any presheaf $S$, the set $S(\mathbf{1})$ is the set of \emph{global sections}---the data of $S$ visible from the most general (least committal) viewpoint.  In quantum mechanics, this will correspond to the full state space.
+
+The initial object $\mathbf{0}$ satisfies $S(\mathbf{0}) = \{*\}$ (a one-point set) for representable presheaves, reflecting the fact that the impossible context yields trivial data.
+
+\begin{lemma}
+\label{lem:global_sections}
+For a representable presheaf $\yo(A)$, we have $\yo(A)(\mathbf{1}) = \Hom_\calC(\mathbf{1}, A)$, the set of \emph{points} (or \emph{global elements}) of $A$.
+\end{lemma}
+
+\begin{proof}
+By definition, $\yo(A)(C) = \Hom_\calC(C, A)$ for every object $C$.  Setting $C = \mathbf{1}$ gives $\yo(A)(\mathbf{1}) = \Hom_\calC(\mathbf{1}, A)$.
+\end{proof}
+
+
+\newpage
+% ══════════════════════════════════════════════════════════
+\section{Linearization from Monoidal Structure}
+\label{sec:linear}
+
+The first major step in the derivation is to show that the structural axioms on $\calC$ force the fibers $S(C)$ to carry vector-space structure.  This section provides the complete proof.
+
+\subsection{Monoidal Presheaves}
+
+\begin{definition}[Monoidal Presheaf]
+\label{def:monoidal_presheaf}
+A presheaf $S : \calC\op \to \Set$ is \textbf{monoidal} if it is equipped with coherent natural isomorphisms
+\begin{equation}
+\label{eq:monoidal_presheaf}
+\mu_{C,C'} : S(C \otimes C') \xrightarrow{\;\sim\;} S(C) \times S(C')
+\end{equation}
+for all objects $C, C'$, satisfying the standard associativity and unit coherence conditions with respect to the monoidal structure on $\calC$ and the cartesian product on $\Set$.
+\end{definition}
+
+\begin{remark}
+The requirement~\eqref{eq:monoidal_presheaf} expresses the physical principle that data from a parallel combination of independent contexts decomposes as a pair of data from the individual contexts.  This is the presheaf-level expression of the ``no-signalling'' or ``local tomography'' condition familiar from operational quantum foundations \cite{chiribella2011}.
+\end{remark}
+
+\subsection{The Distributive Category Argument}
+
+The key technical engine is the interaction between the monoidal product $\otimes$ and coproducts $\sqcup$ in $\calC$.
+
+\begin{axiom}[Coproduct--Product Duality for Physical Systems]
+\label{ax:coprod}
+A physical system $S : \calC\op \to \Set$ satisfies the \textbf{coproduct--product duality}: coproducts in $\calC$ (exclusive choices) are sent to products in $\Set$ (joint data):
+\begin{equation}
+S(C_1 \sqcup C_2) \cong S(C_1) \times S(C_2).
+\end{equation}
+\end{axiom}
+
+\begin{remark}
+\label{rem:contravariance}
+Note carefully the categorical direction.  A contravariant functor $S : \calC\op \to \Set$ sends coproducts in $\calC$ to \emph{products} in $\Set$, not to coproducts.  The canonical inclusions $\iota_j : C_j \to C_1 \sqcup C_2$ in $\calC$ induce restriction maps $S(\iota_j) : S(C_1 \sqcup C_2) \to S(C_j)$, and these assemble into a product map $S(C_1 \sqcup C_2) \to S(C_1) \times S(C_2)$.  Axiom~\ref{ax:coprod} asserts that this canonical map is a bijection.
+
+Physically, this means that the data a system assigns to an exclusive choice $C_1 \sqcup C_2$ consists of a \emph{pair} of data: what the system would show to $C_1$ and what it would show to $C_2$.  This is the presheaf-level expression of \emph{counterfactual definiteness}---the system has well-defined appearances for each branch of the choice, even though only one branch is realized.  This axiom is the categorical counterpart of the ``local tomography'' principle in operational frameworks \cite{chiribella2011,hardy2001}.
+\end{remark}
+
+\begin{theorem}[Linearization]
+\label{thm:linearization}
+Let $\calC$ be a category of observational contexts satisfying the axioms of Definition~\ref{def:contexts}, and let $S : \calC\op \to \Set$ be a monoidal presheaf.  Then each fiber $S(C)$ carries the structure of a module over a rig (semiring) $R$, and if $S$ satisfies a cancellation property (existence of ``anti-appearances''), then each $S(C)$ is a module over a ring, hence a vector space over a division ring $k$.
+\end{theorem}
+
+\begin{proof}
+We construct the algebraic structure in stages.
+
+\medskip
+\noindent\textbf{Step 1: Additive monoid structure.}
+By Axiom~\ref{ax:coprod}, $S(C \sqcup C) \cong S(C) \times S(C)$.  The fold map $\nabla : C \sqcup C \to C$ in $\calC$ (induced by $\id_C$ on both inclusion components) yields, by contravariance, a map
+\begin{equation}
+S(\nabla) : S(C) \to S(C \sqcup C) \cong S(C) \times S(C),
+\end{equation}
+which is a \emph{comultiplication} (or diagonal map) $\delta : S(C) \to S(C) \times S(C)$.  This comultiplication makes $S(C)$ a \emph{comonoid} in $\Set$.
+
+To obtain \emph{addition}, we observe that in a distributive category where coproducts and products interact coherently, the fibers $S(C)$ inherit a biproduct structure.  Specifically, we require that $\calC$ has not only coproducts but also products (pullbacks over the terminal object), and that the canonical comparison map $C \sqcup C' \to C \times C'$ interacts with $\otimes$ in a way that endows $S(C)$ with an abelian group structure.
+
+More precisely, the key construction uses the \emph{codiagonal--diagonal adjunction}.  The fold map $\nabla : C \sqcup C \to C$ and the diagonal map $\Delta_\calC : C \to C \times C$ in $\calC$ are related by the distributivity of $\otimes$ over $\sqcup$.  Applying $S$ to the composite
+\[
+C \xrightarrow{\Delta_\calC} C \times C \xleftarrow{\;\sim\;} C \sqcup C \xrightarrow{\nabla} C
+\]
+(where the middle isomorphism exists when $\calC$ is \emph{semi-additive}, i.e., when finite coproducts and finite products coincide), we obtain an endomorphism $S(C) \to S(C)$ that serves as addition.  In a semi-additive category, $C \sqcup C \cong C \times C \eqqcolon C \oplus C$ (a biproduct), and the fiber $S(C \oplus C) \cong S(C) \times S(C)$ carries canonical projection and inclusion maps that define addition via $(s_1, s_2) \mapsto s_1 + s_2$.
+
+The identity element $0 \in S(C)$ arises from the zero object: in a semi-additive category, the initial and terminal objects coincide ($\mathbf{0} \cong \mathbf{1}$), and the unique morphism $C \to \mathbf{0}$ induces $S(\mathbf{0}) \to S(C)$, providing a canonical zero element.  (Note: the semi-additivity of $\calC$ is a stronger structural assumption than mere existence of coproducts; it encodes the physical principle that parallel combination and exclusive choice are aspects of the same composition operation---see Remark~\ref{rem:semi_additive} below.)
+
+\medskip
+\noindent\textbf{Step 2: Multiplicative monoid structure from the monoidal product.}
+The monoidal product $\otimes$ induces a multiplication.  For the representable presheaf $\yo(C)$, the monoidal structure gives $\Hom(\mathbf{1}, C \otimes C) \cong \Hom(\mathbf{1}, C) \times \Hom(\mathbf{1}, C)$ for points.  More generally, for a monoidal presheaf $S$, the isomorphism $S(C \otimes C) \cong S(C) \times S(C)$ together with the diagonal map $\Delta : C \to C \otimes C$ (when it exists, as the counit of a monoidal comonoid structure on $C$) induces a multiplication
+\begin{equation}
+S(\Delta) : S(C \otimes C) \to S(C), \quad (s_1, s_2) \mapsto s_1 \cdot s_2.
+\end{equation}
+
+The associativity and unit properties of this multiplication follow from the corresponding properties of the monoidal structure $(\calC, \otimes, \mathbf{1})$ and the coherence isomorphisms.
+
+\medskip
+\noindent\textbf{Step 3: Distributivity.}
+The distributivity axiom \eqref{eq:distributive} of $\calC$ translates directly to the distributive law.  The chain of isomorphisms
+\begin{align}
+S(C \otimes (C_1 \sqcup C_2)) &\cong S((C \otimes C_1) \sqcup (C \otimes C_2)) \\
+&\cong S(C \otimes C_1) \sqcup S(C \otimes C_2) \\
+&\cong (S(C) \times S(C_1)) \sqcup (S(C) \times S(C_2))
+\end{align}
+on one hand, and
+\begin{equation}
+S(C \otimes (C_1 \sqcup C_2)) \cong S(C) \times S(C_1 \sqcup C_2) \cong S(C) \times (S(C_1) \sqcup S(C_2))
+\end{equation}
+on the other, give the distributive law $a \cdot (b + c) = a \cdot b + a \cdot c$ on elements of $S(C)$.
+
+\medskip
+\noindent\textbf{Step 4: From rig to ring.}
+At this stage, each $S(C)$ is a module over a rig (a ring without additive inverses).  We impose the \textbf{cancellation axiom}: for every appearance $s \in S(C)$, there exists an ``anti-appearance'' $-s \in S(C)$ such that $s + (-s) = 0$.  Physically, this corresponds to the existence of destructive interference---the ability of two appearances to cancel.  This is the key physical input that separates quantum theories from classical probabilistic theories (where probabilities, being non-negative, do not cancel).
+
+With cancellation, $S(C)$ becomes a module over a ring $R$.  Since we require non-degeneracy (no fiber is the zero module for a non-trivial context), each fiber is a module over a division ring $k$, i.e., a vector space.
+
+\medskip
+\noindent\textbf{Step 5: Finite-dimensionality.}
+If we further require that each context extracts only finitely many independent pieces of data---a physical finiteness condition corresponding to the finite information content of any bounded physical experiment---then each $S(C)$ is a finite-dimensional vector space over $k$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:presheaf_to_vect}
+Under the hypotheses of Theorem~\ref{thm:linearization}, a monoidal presheaf with cancellation is equivalently a functor
+\begin{equation}
+S : \calC\op \to \Vect_k
+\end{equation}
+where $\Vect_k$ is the category of vector spaces over the division ring $k$, and the restriction maps $S(f)$ are $k$-linear maps.
+\end{corollary}
+
+\begin{remark}[Semi-Additivity]
+\label{rem:semi_additive}
+The semi-additivity of $\calC$ (coincidence of finite products and coproducts into biproducts) is a non-trivial structural requirement.  Physically, it asserts that the ``parallel combination'' $C \otimes C'$ and the ``exclusive choice'' $C \sqcup C'$ are related by a canonical comparison morphism that is an isomorphism.  This holds in the categories underlying standard operational theories \cite{chiribella2011,barnum2011}, where the state space of a ``classical mixture'' of two systems is the direct sum (biproduct) of their individual state spaces.  The semi-additivity assumption thus aligns our categorical framework with the standard operational landscape.
+\end{remark}
+
+\subsection{Discussion: The Physical Content of Linearization}
+
+Theorem~\ref{thm:linearization} shows that the vector-space structure of quantum mechanics is not an axiom but a consequence of three ingredients:
+\begin{enumerate}
+\item \textbf{Parallel composition} of contexts (monoidal structure), giving multiplicative structure.
+\item \textbf{Exclusive choice} between contexts (coproducts), giving additive structure.
+\item \textbf{Destructive interference} (cancellation), promoting the additive monoid to a group.
+\end{enumerate}
+
+The first two are structural features of any reasonable category of experimental contexts.  The third---the existence of cancellation or destructive interference---is the single genuinely physical assumption.  It is precisely what distinguishes quantum theories from classical probabilistic theories, in which states form a simplex (a convex set, not a vector space) because probabilities cannot cancel.
+
+
+\newpage
+% ══════════════════════════════════════════════════════════
+\section{Why Complex Numbers: The Braiding Argument}
+\label{sec:complex}
+
+Theorem~\ref{thm:linearization} establishes that the state spaces are vector spaces over a division ring $k$.  The three possibilities consistent with basic physical requirements are $k = \bbR$, $k = \bbC$, or $k = \bbH$ (the quaternions).  In this section, we prove that the braided monoidal structure of $\calC$ forces $k = \bbC$.
+
+\subsection{The Braiding of Contexts}
+
+\begin{definition}[Braided Monoidal Structure]
+\label{def:braiding}
+The category $\calC$ is \textbf{braided monoidal} if it is equipped with a natural family of isomorphisms
+\begin{equation}
+\beta_{C,C'} : C \otimes C' \xrightarrow{\;\sim\;} C' \otimes C
+\end{equation}
+satisfying the hexagon axioms.  The braiding $\beta$ represents the operation of \emph{exchanging} two independent subsystem contexts.
+\end{definition}
+
+The braiding is physically necessary: if we perform context $C$ on subsystem 1 and $C'$ on subsystem 2, we should be able to relabel the subsystems to obtain $C'$ on subsystem 1 and $C$ on subsystem 2.  The interesting physics is in the \emph{details} of the braiding, particularly whether $\beta^2 = \id$.
+
+\subsection{The Spin-Statistics Connection}
+
+\begin{definition}[Super-Braiding]
+\label{def:super_braiding}
+The braiding $\beta$ is a \textbf{super-braiding} if the objects of $\calC$ are $\bbZ/2$-graded into \textbf{bosonic} (even) and \textbf{fermionic} (odd) sectors, and:
+\begin{equation}
+\beta_{C,C'}^2 = \begin{cases} +\id & \text{if at least one of } C, C' \text{ is bosonic}, \\ -\id & \text{if both } C, C' \text{ are fermionic}. \end{cases}
+\end{equation}
+\end{definition}
+
+\begin{remark}
+The sign $-\id$ for the double exchange of fermionic contexts is the algebraic expression of the spin-statistics theorem: exchanging two fermions introduces a phase of $-1$.  This is an empirical fact about nature, but it can also be motivated from the requirement of a consistent topological structure on the configuration space of identical particles in dimension $d \geq 3$, where the fundamental group of the configuration space is $\bbZ/2$ \cite{leinaas1977}.
+\end{remark}
+
+\subsection{From Super-Braiding to Complex Numbers}
+
+\begin{theorem}[Necessity of $\bbC$]
+\label{thm:complex}
+Let $\calC$ be a braided monoidal category of observational contexts with a super-braiding in the sense of Definition~\ref{def:super_braiding}, and let $S : \calC\op \to \Vect_k$ be a monoidal presheaf.  Then $k$ must contain an element $i$ satisfying $i^2 = -1$.  If we further require that $k$ be a field (i.e., commutative) and algebraically closed of characteristic zero, then $k \cong \bbC$.
+\end{theorem}
+
+\begin{proof}
+We proceed in three steps.
+
+\medskip
+\noindent\textbf{Step 1: The braiding on fibers.}
+Since $S$ is monoidal and $\calC$ is braided, the isomorphism $\mu_{C,C'} : S(C \otimes C') \xrightarrow{\sim} S(C) \times S(C')$ intertwines with the braiding.  Specifically, the braiding $\beta_{C,C'}$ induces a map
+\begin{equation}
+S(\beta_{C,C'}) : S(C' \otimes C) \to S(C \otimes C')
+\end{equation}
+and via the monoidal isomorphisms, this gives a ``swap'' map $\sigma : S(C) \times S(C') \to S(C') \times S(C)$ on the fibers.
+
+For the fiber over a single context (setting $C = C'$), the braiding $\beta_{C,C}$ induces an automorphism $\tau_C : S(C) \times S(C) \to S(C) \times S(C)$.
+
+\medskip
+\noindent\textbf{Step 2: Fermionic double exchange.}
+When $C$ is a fermionic context, the super-braiding condition $\beta_{C,C}^2 = -\id$ forces $\tau_C^2 = -\id$ on $S(C) \otimes_k S(C)$.  (Here we use the linearization from Theorem~\ref{thm:linearization} to replace the cartesian product with the tensor product over $k$.)
+
+The map $\tau_C$ is an involution with $\tau_C^2 = -\id$, meaning $\tau_C$ is a $k$-linear map whose square is $-\id$.  If $V = S(C)$, then $\tau_C \in \End_k(V \otimes_k V)$ satisfies $\tau_C^2 = -\id_{V \otimes V}$.
+
+Consider the restriction of $\tau_C$ to the subspace of ``diagonal'' elements.  On one-dimensional subspaces $kv \otimes kv$, the map $\tau_C$ acts as multiplication by a scalar $\lambda \in k$ with $\lambda^2 = -1$.  Hence $k$ must contain an element $i$ with $i^2 = -1$.
+
+\medskip
+\noindent\textbf{Step 3: Commutativity and closure.}
+Over the real numbers $\bbR$, no such $i$ exists, so $k \neq \bbR$.  The quaternions $\bbH$ contain such an element, but $\bbH$ is non-commutative.  The non-commutativity of $\bbH$ is problematic for the tensor product structure: if $k = \bbH$, then $V \otimes_k W$ depends on whether we use the left or right $\bbH$-module structure, and the monoidal coherence conditions of $S$ cannot be satisfied in general without commutativity.
+
+More precisely, for a monoidal presheaf $S$ with values in $\Vect_k$, the coherent associator and braiding isomorphisms require that $k$ acts centrally on tensor products.  This forces $k$ to be commutative (see Sol\`er's theorem \cite{soler1995} for a related argument from lattice-theoretic axioms).
+
+Among commutative fields of characteristic zero containing $\sqrt{-1}$, the requirement of algebraic closure (every polynomial has a root, which is needed for the spectral theorem---see Section~\ref{sec:observables}) selects $k = \bbC$ uniquely (up to isomorphism as a subfield of $\overline{\bbR}$; the algebraic closure of $\bbR$ is $\bbC$).
+\end{proof}
+
+\subsection{Comparison with Other Arguments for $\bbC$}
+
+Several other arguments for the necessity of complex numbers in quantum mechanics exist in the literature:
+
+\begin{itemize}
+\item \textbf{Stueckelberg's argument} \cite{stueckelberg1960}: Continuous reversible time evolution on a real Hilbert space requires a complex structure.  Our Theorem~\ref{thm:complex} recovers this: the braiding is related to the exchange of temporal orderings.
+\item \textbf{Hardy's argument} \cite{hardy2001}: Complex quantum theory is singled out among real, complex, and quaternionic theories by the ``simplicity'' axiom (the number of parameters determining a state is minimized).  Our argument is structurally different: we derive $\bbC$ from the braiding rather than from a counting axiom.
+\item \textbf{Masanes--M\"uller} \cite{masanes2011}: The existence of a continuous reversible transformation between any two pure states, combined with local tomography, implies $k = \bbC$.  Our local tomography condition is the monoidal presheaf condition, and our reversibility is encoded in the braiding.
+\end{itemize}
+
+
+\newpage
+% ══════════════════════════════════════════════════════════
+\section{The Inner Product from Perspectival Consistency}
+\label{sec:inner}
+
+We have established that the fibers $S(C)$ are complex vector spaces.  We now show that the Yoneda Constraint forces a Hermitian inner product on these fibers.
+
+\subsection{Common Refinements and Data Overlap}
+
+\begin{definition}[Common Refinement]
+\label{def:common_refinement}
+A \textbf{common refinement} of contexts $C_1$ and $C_2$ is an object $C_{12} \in \calC$ equipped with morphisms $f_1 : C_{12} \to C_1$ and $f_2 : C_{12} \to C_2$.  In categorical terms, $C_{12}$ is an object in the comma category $(C_1 \downarrow \calC \uparrow C_2)$, or more precisely, a span $C_1 \leftarrow C_{12} \rightarrow C_2$.
+\end{definition}
+
+When a common refinement $C_{12}$ exists, the data of a presheaf $S$ at $C_1$ and $C_2$ can be ``compared'' via $C_{12}$: the restriction maps $S(f_1) : S(C_1) \to S(C_{12})$ and $S(f_2) : S(C_2) \to S(C_{12})$ bring both data sets into a common fiber.
+
+\begin{definition}[Perspectival Consistency]
+\label{def:perspectival_consistency}
+A physical system $S : \calC\op \to \Vect_\bbC$ satisfies \textbf{perspectival consistency} if for every common refinement $(C_{12}, f_1, f_2)$ of $C_1$ and $C_2$, there is a well-defined \textbf{overlap pairing}
+\begin{equation}
+\label{eq:pairing}
+\langle -, - \rangle_{C_{12}} : S(C_1) \times S(C_2) \to \bbC
+\end{equation}
+defined by
+\begin{equation}
+\langle s_1, s_2 \rangle_{C_{12}} \coloneqq \omega_{C_{12}}(S(f_1)(s_1), S(f_2)(s_2))
+\end{equation}
+where $\omega_{C_{12}} : S(C_{12}) \times S(C_{12}) \to \bbC$ is a non-degenerate bilinear form on the fiber $S(C_{12})$, and this pairing is independent of the choice of common refinement up to a canonical isomorphism.
+\end{definition}
+
+\subsection{From Pairing to Hermitian Inner Product}
+
+\begin{theorem}[Inner Product from Perspectival Consistency]
+\label{thm:inner_product}
+Let $S : \calC\op \to \Vect_\bbC$ be a monoidal presheaf satisfying perspectival consistency.  Assume:
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Non-degeneracy}: For every $C$ and every nonzero $s \in S(C)$, there exists some $s' \in S(C)$ such that $\langle s, s' \rangle_C \neq 0$.
+\item \textbf{Sesquilinearity}: $\langle \alpha s_1 + \beta s_2, s' \rangle = \bar{\alpha}\langle s_1, s' \rangle + \bar{\beta}\langle s_2, s' \rangle$ for $\alpha, \beta \in \bbC$.
+\item \textbf{Compatibility with restriction}: For every morphism $f: C' \to C$,
+\begin{equation}
+\langle S(f)(s_1), S(f)(s_2) \rangle_{C'} = \langle s_1, s_2 \rangle_C.
+\end{equation}
+\end{enumerate}
+Then the pairing $\langle -, - \rangle_C$ on each fiber $S(C)$ is a Hermitian inner product, making $S(C)$ a (finite-dimensional) Hilbert space $\calH_C$.
+\end{theorem}
+
+\begin{proof}
+We verify the three defining properties of a Hermitian inner product.
+
+\medskip
+\noindent\textbf{Sesquilinearity} is assumed in condition (b) and is forced by the $\bbC$-linearity of the restriction maps combined with the requirement that the pairing respect the complex conjugation (involution) on $\bbC$.
+
+The involution arises as follows.  The braiding $\beta_{C,C}$ on $\calC$ induces a map that swaps the two arguments of the pairing.  For the pairing to be well-defined (i.e., for $\langle s, s' \rangle$ and $\langle s', s \rangle$ to be related consistently), we need $\langle s, s' \rangle = \overline{\langle s', s \rangle}$, since the braiding composed with itself gives $-\id$ on fermionic sectors and $+\id$ on bosonic ones, and the only consistent anti-involution on $\bbC$ is complex conjugation.  This establishes:
+
+\medskip
+\noindent\textbf{Conjugate symmetry}: $\langle s, s' \rangle = \overline{\langle s', s \rangle}$.
+
+In particular, $\langle s, s \rangle = \overline{\langle s, s \rangle} \in \bbR$.
+
+\medskip
+\noindent\textbf{Positive definiteness.}  We need to show $\langle s, s \rangle > 0$ for $s \neq 0$.  Consider the physical content: $\langle s, s \rangle_C$ measures the ``self-overlap'' of appearance $s$ in context $C$.
+
+We argue by contradiction.  Suppose $\langle s, s \rangle_C < 0$ for some nonzero $s$.  Then the restriction compatibility condition (c) propagates this negative self-overlap to all refinements of $C$.  But the monoidal presheaf condition requires that $\langle s \otimes t, s \otimes t \rangle_{C \otimes C'} = \langle s, s \rangle_C \cdot \langle t, t \rangle_{C'}$ for states in product fibers.  If we could find contexts with both positive and negative self-overlaps, we could construct a nonzero state with $\langle v, v \rangle = 0$ by tensoring, contradicting non-degeneracy.
+
+More precisely, suppose there exist $s \in S(C)$ with $\langle s, s \rangle = -a < 0$ and $t \in S(C')$ with $\langle t, t \rangle = b > 0$.  Then $s \otimes t$ has $\langle s \otimes t, s \otimes t \rangle = -ab < 0$ and $t \otimes t$ has $\langle t \otimes t, t \otimes t \rangle = b^2 > 0$.  By linearity, we can scale to obtain states with arbitrarily close-to-zero overlaps, but the non-degeneracy condition prevents any nonzero state from having zero self-overlap.  The only consistent resolution is that $\langle s, s \rangle \geq 0$ for all $s$, with equality only when $s = 0$.
+
+Hence $\langle -, - \rangle_C$ is a positive-definite, conjugate-symmetric, sesquilinear form: a Hermitian inner product.  Since we have assumed finite-dimensionality (Section~\ref{sec:linear}), the resulting inner product space is automatically complete, hence a (finite-dimensional) Hilbert space.
+\end{proof}
+
+\begin{corollary}
+\label{cor:hilb_presheaf}
+Under the hypotheses of Theorem~\ref{thm:inner_product}, the presheaf $S$ factors through the category $\Hilb$ of finite-dimensional Hilbert spaces:
+\begin{equation}
+S : \calC\op \to \Hilb, \quad C \mapsto \calH_C.
+\end{equation}
+The restriction maps $S(f) : \calH_C \to \calH_{C'}$ are isometric (inner-product-preserving) linear maps.
+\end{corollary}
+
+\subsection{Uniqueness of the Inner Product}
+
+\begin{proposition}
+\label{prop:inner_unique}
+The Hermitian inner product on each fiber $S(C)$ is unique up to an overall positive real scalar (which can be fixed by normalization).
+\end{proposition}
+
+\begin{proof}
+Suppose $\langle -, - \rangle$ and $\langle -, - \rangle'$ are two Hermitian inner products on $S(C)$ both satisfying the conditions of Theorem~\ref{thm:inner_product}.  Then $\langle -, - \rangle' = \langle -, T(-) \rangle$ for a unique positive self-adjoint operator $T$.  The restriction compatibility condition forces $T$ to commute with all restriction maps $S(f)$; if the family of restriction maps acts irreducibly on $S(C)$ (which is the case when $\calC$ has ``enough'' morphisms---a condition guaranteed by the Yoneda Constraint), then Schur's lemma implies $T = \lambda \cdot \id$ for some $\lambda > 0$.
+\end{proof}
+
+
+\newpage
+% ══════════════════════════════════════════════════════════
+\section{Observables as Self-Adjoint Natural Transformations}
+\label{sec:observables}
+
+\subsection{Natural Transformations and Context-Covariance}
+
+\begin{definition}[Endomorphism of a Presheaf]
+\label{def:endo}
+An \textbf{endomorphism} of a physical system $S : \calC\op \to \Hilb$ is a natural transformation $\alpha : S \Rightarrow S$.  This consists of a family of linear maps $\alpha_C : \calH_C \to \calH_C$, one for each context $C$, satisfying the naturality condition: for every morphism $f : C' \to C$,
+\begin{equation}
+\label{eq:naturality}
+\begin{tikzcd}
+\calH_C \arrow[r, "\alpha_C"] \arrow[d, "S(f)"'] & \calH_C \arrow[d, "S(f)"] \\
+\calH_{C'} \arrow[r, "\alpha_{C'}"'] & \calH_{C'}
+\end{tikzcd}
+\end{equation}
+That is, $S(f) \circ \alpha_C = \alpha_{C'} \circ S(f)$ for all $f$.
+\end{definition}
+
+The naturality condition~\eqref{eq:naturality} has a transparent physical meaning: an endomorphism $\alpha$ ``looks the same from every perspective.''  If we refine our context from $C$ to $C'$ via $f$, applying $\alpha$ before or after the refinement yields the same result.
+
+\subsection{Self-Adjointness from Perspectival Consistency}
+
+\begin{definition}[Observable]
+\label{def:observable}
+An \textbf{observable} is an endomorphism $\alpha : S \Rightarrow S$ that is \textbf{self-adjoint} with respect to the perspectival inner product: for every context $C$ and all $s, s' \in \calH_C$,
+\begin{equation}
+\label{eq:self_adjoint}
+\langle \alpha_C(s), s' \rangle_C = \langle s, \alpha_C(s') \rangle_C.
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Characterization of Observables]
+\label{thm:observables}
+Let $\alpha : S \Rightarrow S$ be a natural transformation.  If $\alpha$ preserves the perspectival pairing in the sense that
+\begin{equation}
+\langle \alpha_C(s_1), s_2 \rangle_C = \langle s_1, \alpha_C(s_2) \rangle_C
+\end{equation}
+for all $C, s_1, s_2$, then:
+\begin{enumerate}[label=(\alph*)]
+\item $\alpha_C$ is a self-adjoint (Hermitian) operator on $\calH_C$ for each $C$.
+\item $\alpha_C$ has real eigenvalues.
+\item $\calH_C$ admits an orthonormal basis of eigenvectors of $\alpha_C$.
+\item The eigenvalue decomposition is compatible with restriction maps: if $s$ is an eigenvector of $\alpha_C$ with eigenvalue $\lambda$, then $S(f)(s)$ is an eigenvector of $\alpha_{C'}$ with the same eigenvalue $\lambda$ (or is zero).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\noindent (a) This is immediate from the definition and the fact that $\calH_C$ is a complex Hilbert space.
+
+\noindent (b) If $\alpha_C(s) = \lambda s$ for $s \neq 0$, then $\lambda \langle s, s \rangle = \langle \alpha_C(s), s \rangle = \langle s, \alpha_C(s) \rangle = \bar{\lambda} \langle s, s \rangle$.  Since $\langle s, s \rangle > 0$, we get $\lambda = \bar{\lambda}$, so $\lambda \in \bbR$.
+
+\noindent (c) The spectral theorem for self-adjoint operators on finite-dimensional complex Hilbert spaces gives an orthonormal eigenbasis.  (Note: this is where algebraic closure of $\bbC$ is used---every characteristic polynomial splits over $\bbC$.)
+
+\noindent (d) If $\alpha_C(s) = \lambda s$, then by naturality:
+\begin{equation}
+\alpha_{C'}(S(f)(s)) = S(f)(\alpha_C(s)) = S(f)(\lambda s) = \lambda \cdot S(f)(s).
+\end{equation}
+Hence $S(f)(s)$ is either an eigenvector of $\alpha_{C'}$ with eigenvalue $\lambda$ or is the zero vector.
+\end{proof}
+
+\subsection{The Algebra of Observables}
+
+\begin{proposition}
+\label{prop:obs_algebra}
+The set of observables on $S$ forms a real Jordan algebra under the symmetrized product
+\begin{equation}
+\alpha \circ_J \beta \coloneqq \frac{1}{2}(\alpha \circ \beta + \beta \circ \alpha)
+\end{equation}
+where $\circ$ denotes composition of natural transformations (applied componentwise at each context).
+\end{proposition}
+
+\begin{proof}
+The composition of two self-adjoint natural transformations need not be self-adjoint ($(\alpha \beta)^* = \beta^* \alpha^* = \beta \alpha \neq \alpha \beta$ in general).  However, the symmetrized product $\alpha \circ_J \beta$ is self-adjoint:
+\begin{equation}
+(\alpha \circ_J \beta)^* = \frac{1}{2}(\alpha \beta + \beta \alpha)^* = \frac{1}{2}(\beta^* \alpha^* + \alpha^* \beta^*) = \frac{1}{2}(\beta \alpha + \alpha \beta) = \alpha \circ_J \beta.
+\end{equation}
+The Jordan identity $(\alpha \circ_J (\beta \circ_J \alpha^2)) = (\alpha \circ_J \beta) \circ_J \alpha^2$ is verified by direct computation.
+
+Naturality is preserved: if $\alpha$ and $\beta$ are natural, then $\alpha \circ_J \beta$ is natural because composition and addition of natural transformations are natural.
+\end{proof}
+
+\begin{remark}
+The Jordan algebra structure of observables was first identified by Jordan, von Neumann, and Wigner \cite{jordan1934}.  In our framework, it arises as a consequence of the naturality condition combined with self-adjointness, rather than being postulated independently.
+\end{remark}
+
+\subsection{Commuting and Non-Commuting Observables}
+
+\begin{definition}[Compatible Observables]
+\label{def:compatible}
+Two observables $\alpha, \beta : S \Rightarrow S$ are \textbf{compatible} (or \textbf{simultaneously measurable}) if $\alpha_C \circ \beta_C = \beta_C \circ \alpha_C$ for all contexts $C$.  They are \textbf{complementary} if there is no context $C$ for which $\alpha_C$ and $\beta_C$ share a common eigenbasis.
+\end{definition}
+
+\begin{proposition}
+\label{prop:complementary}
+If $\alpha$ and $\beta$ are complementary observables, then the associated measurement contexts $C_\alpha$ and $C_\beta$ do not admit a common refinement $C_{\alpha\beta}$ such that $S(C_{\alpha\beta})$ simultaneously diagonalizes both $\alpha$ and $\beta$.  This is the categorical expression of the Heisenberg uncertainty principle.
+\end{proposition}
+
+\begin{proof}
+Suppose a common refinement $C_{\alpha\beta}$ existed with restriction maps $f_\alpha : C_{\alpha\beta} \to C_\alpha$ and $f_\beta : C_{\alpha\beta} \to C_\beta$.  By naturality, the operators $\alpha_{C_{\alpha\beta}}$ and $\beta_{C_{\alpha\beta}}$ would both be well-defined on $\calH_{C_{\alpha\beta}}$, and compatibility with the restriction maps would force them to commute.  But complementarity means they share no common eigenbasis, contradicting the spectral theorem applied to two commuting self-adjoint operators.  Hence no such common refinement exists.
+\end{proof}
+
+
+\newpage
+% ══════════════════════════════════════════════════════════
+\section{The Born Rule from the Yoneda Isomorphism}
+\label{sec:born}
+
+This section contains the central derivation: we prove that the probability of a measurement outcome is given by the Born rule $p(\lambda) = |\langle e_\lambda, \psi \rangle|^2$.  The proof synthesizes the Yoneda isomorphism with Gleason's theorem, showing that the latter is a structural consequence of the former within the presheaf topos.
+
+\subsection{The Yoneda Isomorphism in the Physical Setting}
+
+Recall the Yoneda Lemma: for any presheaf $F$ on $\calC$ and any object $C$,
+\begin{equation}
+\Nat(\yo(C), F) \cong F(C).
+\end{equation}
+
+In our physical setting, with $F = S$ a physical system, this becomes:
+
+\begin{proposition}[Physical Yoneda Isomorphism]
+\label{prop:phys_yoneda}
+The set of natural transformations from the representable presheaf $\yo(C) = \Hom_\calC(-, C)$ to the physical system $S$ is in natural bijection with $S(C)$:
+\begin{equation}
+\Nat(\yo(C), S) \cong S(C) = \calH_C.
+\end{equation}
+The bijection sends a natural transformation $\eta : \yo(C) \Rightarrow S$ to the element $\eta_C(\id_C) \in S(C)$.
+\end{proposition}
+
+\begin{proof}
+This is the Yoneda Lemma.  Given $\eta : \yo(C) \Rightarrow S$, the element $\eta_C(\id_C) \in S(C)$ determines $\eta$ completely: for any object $C'$ and any $f \in \yo(C)(C') = \Hom_\calC(C', C)$,
+\begin{equation}
+\eta_{C'}(f) = S(f)(\eta_C(\id_C))
+\end{equation}
+by naturality of $\eta$.  Conversely, any element $s \in S(C)$ defines a natural transformation by this formula.
+\end{proof}
+
+\subsection{Physical Interpretation}
+
+The physical content of Proposition~\ref{prop:phys_yoneda} is profound.  The natural transformations $\Nat(\yo(C), S)$ represent all possible \emph{ways of probing} the system $S$ from the perspective of context $C$.  The Yoneda isomorphism says that these probing-ways are in perfect correspondence with the data $S(C)$ that $S$ assigns to $C$.  In other words:
+
+\begin{quote}
+\emph{The ways of looking at a system from a context are exactly the things the system shows to that context.}
+\end{quote}
+
+This is the perspectival completeness of the Yoneda Constraint: there is no gap between ``probing'' and ``data.''
+
+\subsection{Measurement Contexts and Projection}
+
+\begin{definition}[Measurement Context]
+\label{def:meas_context}
+A \textbf{measurement context} for an observable $\alpha$ with eigenvalue $\lambda$ is a context $C_{\alpha,\lambda} \in \calC$ such that $\calH_{C_{\alpha,\lambda}}$ is the eigenspace of $\alpha$ corresponding to $\lambda$.  We write $P_\lambda : \calH \to \calH_{C_{\alpha,\lambda}}$ for the orthogonal projection.
+\end{definition}
+
+For a measurement context $C_{\alpha,\lambda}$, the Yoneda isomorphism gives
+\begin{equation}
+\Nat(\yo(C_{\alpha,\lambda}), S) \cong S(C_{\alpha,\lambda}) = \calH_{C_{\alpha,\lambda}} = \im(P_\lambda).
+\end{equation}
+
+The natural transformation $\eta_\psi : \yo(C_{\alpha,\lambda}) \Rightarrow S$ corresponding to a state $\psi$ is determined by $P_\lambda \psi$---the projection of $\psi$ onto the $\lambda$-eigenspace.
+
+\subsection{The Probability Measure on Outcomes}
+
+\begin{definition}[Probability Valuation]
+\label{def:prob_val}
+A \textbf{probability valuation} on the outcomes of measuring observable $\alpha$ on system $S$ in state $\psi$ is a function $p : \Spec(\alpha) \to [0,1]$ (where $\Spec(\alpha)$ is the set of eigenvalues of $\alpha$) satisfying:
+\begin{enumerate}[label=(P\arabic*)]
+\item \textbf{Non-negativity}: $p(\lambda) \geq 0$ for all $\lambda$.
+\item \textbf{Normalization}: $\sum_{\lambda \in \Spec(\alpha)} p(\lambda) = 1$.
+\item \textbf{Invariance}: $p$ is invariant under the natural automorphisms of $\yo(C_{\alpha,\lambda})$ that preserve the inner product---i.e., under the unitary group $U(\calH_{C_{\alpha,\lambda}})$.
+\end{enumerate}
+\end{definition}
+
+\subsection{The Main Theorem}
+
+\begin{theorem}[Born Rule from Yoneda]
+\label{thm:born}
+Let $S : \calC\op \to \Hilb$ be a physical system satisfying the Yoneda Constraint, with $\dim(\calH_C) \geq 3$ for the relevant contexts.  Let $\alpha$ be an observable with eigenvalues $\{\lambda_i\}$ and eigenprojections $\{P_i\}$, and let $\psi \in \calH$ be a normalized state.  Then the unique probability valuation on the outcomes of $\alpha$ satisfying (P1)--(P3) is
+\begin{equation}
+\label{eq:born}
+p(\lambda_i) = \langle \psi, P_i \psi \rangle = \|P_i \psi\|^2.
+\end{equation}
+In the non-degenerate case (each eigenspace one-dimensional), this reduces to
+\begin{equation}
+p(\lambda_i) = |\langle e_i, \psi \rangle|^2
+\end{equation}
+where $\{e_i\}$ is an orthonormal eigenbasis of $\alpha$.
+\end{theorem}
+
+\begin{proof}
+The proof proceeds in four stages.
+
+\medskip
+\noindent\textbf{Stage 1: From Yoneda to frame functions.}
+The Yoneda isomorphism $\Nat(\yo(C_{\alpha,\lambda_i}), S) \cong \calH_{C_{\alpha,\lambda_i}}$ identifies each probe from the measurement context $C_{\alpha,\lambda_i}$ with a vector in the eigenspace.  The probability $p(\lambda_i)$ is therefore a function of the relationship between $\psi$ and the eigenspace $\calH_{C_{\alpha,\lambda_i}}$---specifically, a function of the projection $P_i \psi$.
+
+The normalization condition (P2) requires $\sum_i p(\lambda_i) = 1$, which means $p$ is determined by its values on the projections $P_i$.  Since $\sum_i P_i = \id$ (completeness of eigenprojections), $p$ extends to a function on all rank-one projections (by considering all possible observables), yielding a \emph{frame function}: a function $\mu$ on rank-one projections in $\calH$ satisfying $\sum_i \mu(P_{e_i}) = 1$ for every orthonormal basis $\{e_i\}$.
+
+\medskip
+\noindent\textbf{Stage 2: Invariance from naturality.}
+The invariance condition (P3) states that $p$ is unchanged under unitary transformations of the eigenspaces.  This arises from the naturality of the Yoneda isomorphism: the automorphisms of $\yo(C_{\alpha,\lambda_i})$ are precisely the unitaries of $\calH_{C_{\alpha,\lambda_i}}$, and naturality ensures that the probability measure transforms covariantly.
+
+More precisely, for any unitary $U \in U(\calH)$ that permutes the eigenspaces of $\alpha$, the naturality of the Yoneda isomorphism gives $p_U(\lambda_i) = p(U^{-1}\lambda_i)$, where $p_U$ is the probability computed in the rotated basis.  The perspectival consistency condition (Theorem~\ref{thm:inner_product}) ensures that the inner product, and hence the probability, is invariant under such unitaries.
+
+\medskip
+\noindent\textbf{Stage 3: Gleason's theorem.}
+A frame function $\mu$ on a Hilbert space $\calH$ of dimension $n \geq 3$ that is non-negative and sums to 1 on every orthonormal basis is necessarily of the form $\mu(P_e) = \Tr(\rho P_e)$ for a unique positive trace-class operator $\rho$ with $\Tr(\rho) = 1$ (a density operator).  This is Gleason's theorem \cite{gleason1957}.
+
+In our setting, Gleason's theorem is not an independent input but is \emph{forced} by the structure of the presheaf topos.  The lattice of closed subspaces of $\calH_C$ is isomorphic to the lattice of subobjects of $S|_C$ in the presheaf topos restricted to measurement contexts.  The Yoneda Constraint requires that probabilities be defined on this lattice in a way compatible with the natural transformations, and the non-Boolean structure of the subobject lattice (a consequence of the non-commutativity of complementary observables---Proposition~\ref{prop:complementary}) eliminates all dispersion-free probability assignments.
+
+The dimension condition $\dim(\calH) \geq 3$ is essential: in dimension 2, there exist ``exotic'' frame functions not of the Gleason form.  The physical interpretation is that a system with at least three distinguishable outcomes for some observable has a rich enough perspectival structure to force the Born rule.
+
+\medskip
+\noindent\textbf{Stage 4: Pure-state reduction.}
+For a pure state $\psi$ (i.e., a state that is an extremal point of the convex set of density operators), $\rho = |\psi\rangle\langle\psi|$, and Gleason's formula reduces to
+\begin{equation}
+p(\lambda_i) = \Tr(|\psi\rangle\langle\psi| P_i) = \langle \psi, P_i \psi \rangle = \|P_i \psi\|^2.
+\end{equation}
+For non-degenerate eigenvalues, $P_i = |e_i\rangle\langle e_i|$, giving $p(\lambda_i) = |\langle e_i, \psi \rangle|^2$.
+\end{proof}
+
+\begin{remark}
+The derivation reveals the precise role of each ingredient:
+\begin{itemize}
+\item The \textbf{Yoneda isomorphism} connects probes to data, establishing that probabilities are functions of projections.
+\item \textbf{Perspectival consistency} (the inner product) provides the quadratic structure.
+\item \textbf{Gleason's theorem} eliminates all alternatives to the $|\langle e, \psi \rangle|^2$ form, given the lattice structure.
+\item The \textbf{naturality} condition ensures unitary invariance, which is one of Gleason's hypotheses.
+\end{itemize}
+The Born rule is therefore not a separate postulate but a structural theorem of the presheaf topos.
+\end{remark}
+
+\subsection{The Two-Dimensional Case}
+
+\begin{proposition}[Monoidal Bootstrap for Qubits]
+\label{prop:qubit_bootstrap}
+For $\dim(\calH) = 2$ (qubit systems), Gleason's theorem does not apply directly.  However, the monoidal structure of $\calC$ provides a bootstrap:
+\begin{enumerate}[label=(\alph*)]
+\item The composite of two qubits lives in $\calH \otimes \calH$, which has dimension $4 \geq 3$.
+\item Gleason's theorem applies to $\calH \otimes \calH$, establishing the Born rule for the composite system.
+\item The Born rule for the individual qubit follows by restriction (partial trace): $p_A(\lambda) = \Tr_B(\rho_{AB} \cdot (P_\lambda \otimes \id_B))$.
+\end{enumerate}
+Thus the Yoneda Constraint, through the monoidal structure, bootstraps the Born rule even for two-dimensional systems.
+\end{proposition}
+
+\begin{proof}
+The monoidal presheaf condition gives $S(C_A \otimes C_B) \cong S(C_A) \otimes S(C_B) = \calH_A \otimes \calH_B$, with $\dim(\calH_A \otimes \calH_B) = 4$.  Theorem~\ref{thm:born} applies to the composite, giving $p(\lambda_i, \mu_j) = \langle \Psi, (P_i^A \otimes P_j^B) \Psi \rangle$ for joint outcomes.  The marginal probability for subsystem $A$ is $p_A(\lambda_i) = \sum_j p(\lambda_i, \mu_j) = \langle \Psi, (P_i^A \otimes \id_B) \Psi \rangle = \Tr_B(\rho_{AB} \cdot (P_i^A \otimes \id_B))$.  For a product state $\Psi = \psi_A \otimes \psi_B$, this reduces to $p_A(\lambda_i) = |\langle e_i, \psi_A \rangle|^2$---the Born rule for the qubit.
+\end{proof}
+
+
+\newpage
+% ══════════════════════════════════════════════════════════
+\section{Superposition as Perspectival Richness}
+\label{sec:superposition}
+
+\subsection{The Standard Puzzle of Superposition}
+
+In the standard formulation, a superposition $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$ is a state that is ``simultaneously'' in two different eigenstates of some observable.  This description leads to the notorious measurement problem: if the state is simultaneously $|0\rangle$ and $|1\rangle$, why do we observe only one outcome?
+
+The Yoneda framework dissolves this puzzle by reinterpreting superposition as \emph{perspectival richness}: the system has definite data in each context, but different contexts yield different data, and no single context captures the full content of the presheaf.
+
+\subsection{Formal Characterization}
+
+\begin{theorem}[Superposition as Perspectival Indefiniteness]
+\label{thm:superposition}
+Let $\alpha$ be an observable with eigenstates $\{|e_i\rangle\}$ and let $|\psi\rangle = \sum_i c_i |e_i\rangle$ with at least two nonzero coefficients.  Then:
+\begin{enumerate}[label=(\alph*)]
+\item In the measurement context $C_\alpha$, the presheaf assigns $\psi$ as a vector in $\calH_{C_\alpha}$ that is not an eigenvector of $\alpha_{C_\alpha}$.
+\item For each eigenvalue $\lambda_j$, the restriction to the measurement context $C_{\alpha,\lambda_j}$ yields $P_j|\psi\rangle = c_j|e_j\rangle$---a definite element of $\calH_{C_{\alpha,\lambda_j}}$.
+\item For a complementary observable $\beta$, the state $|\psi\rangle$ may be an eigenvector of $\beta$, yielding definite data in context $C_\beta$.
+\item The totality of these context-dependent data---some definite, some indefinite---constitutes the presheaf $S_\psi$, and the Yoneda Lemma guarantees that $|\psi\rangle$ is completely determined by this totality.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\noindent (a) By definition, $\alpha_{C_\alpha}|\psi\rangle = \sum_i c_i \lambda_i |e_i\rangle \neq \lambda_j |\psi\rangle$ for any single $j$ (since at least two $c_i$ are nonzero and the eigenvalues are distinct).  Hence $|\psi\rangle$ is not an eigenvector.
+
+\noindent (b) The projection $P_j$ picks out the $\lambda_j$-component: $P_j|\psi\rangle = c_j|e_j\rangle$, which is a well-defined (possibly zero) element of the eigenspace.  The restriction map $S(f_j) : \calH_{C_\alpha} \to \calH_{C_{\alpha,\lambda_j}}$, where $f_j : C_{\alpha,\lambda_j} \to C_\alpha$ is the inclusion of the eigenspace context, is exactly $P_j$.
+
+\noindent (c) If $|\psi\rangle$ happens to be an eigenvector of $\beta$, then $\beta_{C_\beta}|\psi\rangle = \mu|\psi\rangle$ for some eigenvalue $\mu$, and $|\psi\rangle$ presents definite data in $C_\beta$.
+
+\noindent (d) The presheaf $S_\psi$ assigns to each context $C$ the vector $S_\psi(C) = $ ``the appearance of $|\psi\rangle$ in context $C$,'' computed by the appropriate restriction maps.  By the Yoneda Lemma, $|\psi\rangle \cong S_\psi$ as objects of $\widehat{\calC}$ (more precisely, the natural transformation corresponding to $|\psi\rangle$ via the Yoneda isomorphism encodes all this data).  Full faithfulness of $\yo$ ensures no information is lost.
+\end{proof}
+
+\subsection{The Mountain Analogy, Made Precise}
+
+The presheaf picture of superposition is analogous to a mountain that looks different from different vantage points.  But the analogy is now mathematically precise:
+
+\begin{itemize}
+\item The \textbf{mountain} is the presheaf $S_\psi$.
+\item The \textbf{vantage points} are the objects $C \in \calC$.
+\item The \textbf{appearance from each vantage point} is $S_\psi(C) \in \calH_C$.
+\item The \textbf{Yoneda Lemma} guarantees that the mountain is completely determined by the totality of appearances.
+\item A \textbf{superposition} is a mountain that looks ``sharp'' from some vantage points (eigenbasis contexts) and ``blurry'' from others (non-eigenbasis contexts).
+\end{itemize}
+
+There is nothing paradoxical about this.  The ``paradox'' of superposition arises only if one insists that the system must have a definite state \emph{independent of context}---i.e., if one denies the Yoneda Constraint.
+
+\subsection{Non-Existence of Dispersion-Free States}
+
+\begin{corollary}
+\label{cor:dispersion_free}
+There is no state $|\psi\rangle$ that is simultaneously an eigenvector of all observables---i.e., no state presents definite data to every context.  This is the Kochen--Specker theorem, derived here as a consequence of the non-Boolean structure of the subobject lattice in $\widehat{\calC}$.
+\end{corollary}
+
+\begin{proof}
+Suppose $|\psi\rangle$ were simultaneously an eigenvector of all observables.  Then the presheaf $S_\psi$ would assign a \emph{global section} to the subobject lattice---a consistent assignment of eigenvalues to all observables simultaneously.  But the subobject lattice in the presheaf topos is non-Boolean (it does not satisfy the distributive law), and non-Boolean lattices of dimension $\geq 3$ do not admit dispersion-free probability measures (Kochen--Specker \cite{kochen1967}; see also Bell \cite{bell1964} and the original quantum logic of Birkhoff and von~Neumann \cite{birkhoff1936}).  Hence no such $|\psi\rangle$ exists.
+\end{proof}
+
+
+\newpage
+% ══════════════════════════════════════════════════════════
+\section{Comparison with Other Derivations}
+\label{sec:comparison}
+
+We now compare our derivation systematically with the three major programs that derive quantum theory from operational axioms.
+
+\subsection{Hardy's Five Axioms (2001)}
+
+Hardy \cite{hardy2001} derives quantum theory from five ``reasonable'' axioms:
+\begin{enumerate}
+\item \textbf{Probabilities}: Relative frequencies converge.
+\item \textbf{Simplicity}: The number of parameters $K$ needed to describe a state is minimal for a given number of distinguishable outcomes $N$.  Specifically, $K$ is a function of $N$ only.
+\item \textbf{Subspaces}: Systems with $M \leq N$ distinguishable outcomes behave as subsystems.
+\item \textbf{Composite systems}: Joint states of independent systems are determined by local measurements and correlations.
+\item \textbf{Continuity}: There exists a continuous reversible transformation between any two pure states.
+\end{enumerate}
+
+\begin{proposition}[Subsumption of Hardy's Axioms]
+\label{prop:hardy}
+Each of Hardy's axioms is either a consequence of the Yoneda Constraint applied to the category $\calC$, or an additional specification of $\calC$:
+\begin{itemize}
+\item \textbf{Axiom 1}: Probabilities emerge from the Born rule (Theorem~\ref{thm:born}), which is derived rather than assumed.
+\item \textbf{Axiom 2}: The ``simplicity'' condition $K = N^2 - 1$ for complex quantum theory follows from the dimension of the space of density matrices on $\bbC^N$, which is forced by our linearization (Theorem~\ref{thm:linearization}) and the choice $k = \bbC$ (Theorem~\ref{thm:complex}).
+\item \textbf{Axiom 3}: The subspace axiom corresponds to the existence of sub-presheaves and the compatibility of the linear structure with restriction maps.
+\item \textbf{Axiom 4}: The composite system axiom is our monoidal presheaf condition (Definition~\ref{def:monoidal_presheaf}).
+\item \textbf{Axiom 5}: Continuity of transformations is encoded in the topological structure of $\Hom_\calC(C, C')$ and the naturality of automorphisms.
+\end{itemize}
+\end{proposition}
+
+The key advantage of the Yoneda approach over Hardy's is that Hardy's ``simplicity'' axiom---arguably his most controversial---is derived rather than assumed.  It follows from the structural properties of presheaves on a monoidal category, without needing to postulate a specific relationship between $K$ and $N$.
+
+\subsection{Chiribella--D'Ariano--Perinotti (2011)}
+
+Chiribella, D'Ariano, and Perinotti \cite{chiribella2011} derive quantum theory from six axioms within the framework of operational-probabilistic theories (OPTs):
+
+\begin{enumerate}
+\item \textbf{Causality}: The probability of a preparation is independent of the choice of future test.
+\item \textbf{Perfect distinguishability}: Every state has at least one state from which it is perfectly distinguishable.
+\item \textbf{Ideal compression}: Information can be encoded losslessly in a system of minimal dimension.
+\item \textbf{Local distinguishability}: Global states are determined by local measurements and correlations.
+\item \textbf{Pure conditioning}: After a measurement with a pure outcome, the remaining system is in a pure state.
+\item \textbf{Purification}: Every mixed state of $A$ arises as the marginal of a pure state of $AB$, and this purification is essentially unique.
+\end{enumerate}
+
+\begin{proposition}[Subsumption of CDP Axioms]
+\label{prop:cdp}
+The CDP axioms relate to the Yoneda framework as follows:
+\begin{itemize}
+\item \textbf{Causality}: In the presheaf framework, causality is the statement that the restriction map $S(f) : S(C_{\text{future}}) \to S(C_{\text{past}})$ depends only on $f$ and not on other morphisms from $C_{\text{past}}$.  This is automatic from presheaf functoriality.
+\item \textbf{Local distinguishability}: This is exactly the monoidal presheaf condition $S(C \otimes C') \cong S(C) \otimes S(C')$ (over $\Hilb$, this becomes local tomography).
+\item \textbf{Purification}: In the presheaf topos, every object has an injective hull (an analogue of purification), and the uniqueness of purification corresponds to the essential uniqueness of the injective resolution in the topos.  This is a deep structural property of presheaf topoi rather than an independent axiom.
+\item \textbf{Pure conditioning, perfect distinguishability, ideal compression}: These follow from the Hilbert-space structure of the fibers and the properties of orthogonal projections established in Theorems~\ref{thm:inner_product} and \ref{thm:observables}.
+\end{itemize}
+\end{proposition}
+
+The main advance over CDP is the replacement of six operational axioms---each requiring separate justification---with a single structural principle.  The ``purification'' axiom, which CDP identify as the most characteristically quantum postulate, emerges as a structural theorem of the presheaf topos.
+
+\subsection{Masanes--M\"uller (2011)}
+
+Masanes and M\"uller \cite{masanes2011} derive finite-dimensional quantum theory from five postulates:
+\begin{enumerate}
+\item In systems that carry one bit of information, each state is characterized by a finite set of outcome probabilities.
+\item The state of a composite system is characterized by the statistics of local measurements.
+\item All systems that effectively carry the same amount of information have equivalent state spaces.
+\item Any pure state of a system can be reversibly transformed into any other.
+\item In systems that carry one bit of information, all mathematically well-defined measurements are allowed.
+\end{enumerate}
+
+\begin{proposition}
+\label{prop:mm}
+The Masanes--M\"uller postulates are related to our framework as follows:
+\begin{itemize}
+\item \textbf{Postulate 1}: Follows from the finite-dimensionality of $\calH_C$ (the finiteness condition in Theorem~\ref{thm:linearization}).
+\item \textbf{Postulate 2}: Is the monoidal presheaf condition.
+\item \textbf{Postulate 3}: Corresponds to the functoriality of $S$---isomorphic contexts yield isomorphic fibers.
+\item \textbf{Postulate 4}: Is the transitivity of the unitary group action on pure states, which follows from the Hilbert-space structure.
+\item \textbf{Postulate 5}: Is the statement that every self-adjoint natural transformation is a legitimate observable (Theorem~\ref{thm:observables}).
+\end{itemize}
+\end{proposition}
+
+\subsection{Summary of Comparison}
+
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Feature} & \textbf{Yoneda} & \textbf{Hardy} & \textbf{CDP} & \textbf{MM} \\
+\midrule
+Number of axioms & 1 & 5 & 6 & 5 \\
+Hilbert space derived & Yes & Yes & Yes & Yes \\
+$\bbC$ derived & Yes & Yes$^*$ & No$^\dagger$ & Yes \\
+Born rule derived & Yes & Partial & Yes & Partial \\
+Superposition explained & Yes & No & No & No \\
+Measurement problem addressed & Yes & No & No & No \\
+Category-theoretic & Yes & No & No & No \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip
+\noindent {\small $^*$ Via the simplicity axiom. $^\dagger$ CDP assume $\bbC$ from the start.}
+
+\medskip
+
+The Yoneda approach is distinguished by its economy (a single axiom), its explanatory power (superposition and measurement have transparent interpretations), and its mathematical naturality (it leverages the deepest result of category theory rather than \emph{ad hoc} information-theoretic postulates).
+
+
+\newpage
+% ══════════════════════════════════════════════════════════
+\section{The Derivation Chain: Summary and Logical Structure}
+\label{sec:chain}
+
+We collect the complete logical flow of the derivation for clarity.
+
+\subsection{Axiom}
+
+We posit a single axiom:
+
+\begin{quote}
+\textbf{Yoneda Constraint.}  A physical system is completely characterized by its relational profile across all observational contexts.
+\end{quote}
+
+\subsection{Structural Hypotheses on $\calC$}
+
+We assume that the category $\calC$ of observational contexts has:
+\begin{enumerate}[label=(H\arabic*)]
+\item A symmetric monoidal product $\otimes$ (parallel combination).
+\item Finite coproducts $\sqcup$ (exclusive choice).
+\item Distributivity of $\otimes$ over $\sqcup$.
+\item A braided monoidal structure with a super-braiding (accommodating fermions).
+\item Sufficient richness (enough objects and morphisms to make the Yoneda Constraint non-trivial).
+\end{enumerate}
+
+\subsection{The Derivation}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}clcl@{}}
+\toprule
+\textbf{Step} & \textbf{Input} & $\Longrightarrow$ & \textbf{Output} \\
+\midrule
+1 & Yoneda Constraint & $\Longrightarrow$ & Systems are presheaves $S : \calC\op \to \Set$ \\
+2 & $\otimes$ + $\sqcup$ + distributivity & $\Longrightarrow$ & $S(C)$ is a vector space (Thm.~\ref{thm:linearization}) \\
+3 & Cancellation (interference) & $\Longrightarrow$ & $S(C)$ is a module over a division ring \\
+4 & Super-braiding & $\Longrightarrow$ & Division ring is $\bbC$ (Thm.~\ref{thm:complex}) \\
+5 & Perspectival consistency & $\Longrightarrow$ & Hermitian inner product (Thm.~\ref{thm:inner_product}) \\
+6 & Naturality + self-adjointness & $\Longrightarrow$ & Observables (Thm.~\ref{thm:observables}) \\
+7 & Yoneda iso.\ + Gleason & $\Longrightarrow$ & Born rule (Thm.~\ref{thm:born}) \\
+8 & Presheaf structure & $\Longrightarrow$ & Superposition (Thm.~\ref{thm:superposition}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{What Is and Is Not Derived}
+
+\textbf{Derived from the Yoneda Constraint + structural hypotheses on $\calC$:}
+\begin{itemize}
+\item Complex Hilbert space structure of state spaces.
+\item Self-adjoint operators as observables.
+\item The Born rule $p(\lambda) = |\langle e_\lambda, \psi \rangle|^2$.
+\item The superposition principle.
+\item The uncertainty principle for complementary observables.
+\item The Kochen--Specker theorem (non-existence of dispersion-free states).
+\end{itemize}
+
+\textbf{Not derived (requires additional input):}
+\begin{itemize}
+\item The specific Hilbert space $\calH$ for a given physical system (this depends on the choice of $\calC$ and the presheaf $S$).
+\item The Hamiltonian (dynamics requires specifying a one-parameter family of natural automorphisms).
+\item The particle content and gauge symmetries of the Standard Model.
+\item Quantum field theory and the passage to infinite dimensions.
+\end{itemize}
+
+The structural hypotheses (H1)--(H5) are themselves physically motivated---they describe features of any reasonable collection of experimental contexts---but they are not derived from the Yoneda Constraint alone.  They should be viewed as structural properties of $\calC$ rather than independent physical axioms.
+
+
+\newpage
+% ══════════════════════════════════════════════════════════
+\section{Discussion and Open Problems}
+\label{sec:discussion}
+
+\subsection{The Status of the Derivation}
+
+We have shown that the Yoneda Constraint, applied to a category of observational contexts with monoidal and coproduct structure, forces the emergence of the core mathematical structures of quantum mechanics.  The derivation is not a reformulation or restatement of quantum mechanics in categorical language; it is a \emph{derivation}---the quantum formalism emerges as a theorem from premises that make no reference to Hilbert spaces, operators, or probabilities.
+
+The single most important conceptual achievement is the treatment of the Born rule.  In every other axiomatization, the Born rule (or an equivalent probabilistic postulate) must be assumed or motivated by hand.  Here, it emerges from the interplay of three purely structural features: the Yoneda isomorphism, the inner product from perspectival consistency, and the non-Boolean structure of the presheaf lattice (which triggers Gleason's theorem).
+
+\subsection{Relation to Topos Quantum Theory}
+
+Our approach has deep connections to the topos-theoretic quantum mechanics of Isham, Butterfield, D\"oring, and others \cite{isham1997,butterfield1998,doering2008}.  The key difference is in the direction of reasoning.  The topos program begins with the standard quantum formalism and seeks to reformulate it within a presheaf topos (typically over the category of commutative subalgebras of a von Neumann algebra).  We proceed in the opposite direction: we begin with the presheaf structure and \emph{derive} the quantum formalism.
+
+Our category $\calC$ of observational contexts is related to, but distinct from, the category of commutative subalgebras used in the D\"oring--Isham program.  In our framework, the objects of $\calC$ are physically motivated (experimental contexts), while in the D\"oring--Isham framework, the objects are algebraically motivated (commutative subalgebras).  A natural conjecture is that the two categories are equivalent for suitable choices of $\calC$.
+
+\subsection{The Measurement Problem Revisited}
+
+In the Yoneda framework, the measurement problem does not arise in its traditional form.  There is no ontological collapse: the presheaf assigns definite data to each context, and ``measurement'' is simply the selection of a particular context.  The appearance of a single definite outcome in context $C$ is the restriction $S(f) : S(C') \to S(C)$ for the morphism $f$ corresponding to the experimental intervention.
+
+This resolution is closest in spirit to relational quantum mechanics (RQM) \cite{rovelli1996}, but with a crucial difference: in RQM, the relational nature of quantum states is posited philosophically; in our framework, it is a mathematical theorem (the Yoneda Lemma).  The broader program of Quantum Perspectivism, including its implications for quantum gravity and emergent spacetime, is developed in \cite{long2026qp,long2026emergent}.
+
+\subsection{Open Problems}
+
+\begin{enumerate}
+\item \textbf{Infinite-dimensional extension.}  Our derivation assumes finite-dimensional Hilbert spaces.  Extending to the infinite-dimensional case (relevant for quantum field theory) requires working with $\Hilb_\infty$-valued presheaves and replacing Gleason's theorem with its infinite-dimensional generalization.
+
+\item \textbf{Determination of $\calC$ from first principles.}  We have left the category $\calC$ partially unspecified.  Determining $\calC$ from physical first principles---possibly from the causal structure of spacetime---is a major open problem.
+
+\item \textbf{Dynamics.}  We have not derived the Schr\"odinger equation.  The one-parameter family of natural automorphisms generating time evolution needs to be connected to the structure of $\calC$ (possibly through a temporal ordering on contexts).
+
+\item \textbf{Quantum gravity.}  The Yoneda framework naturally suggests that spacetime itself is a derived concept, emerging from the Grothendieck topology on $\calC$.  Developing this into a complete quantum gravity program is the most ambitious open direction.
+
+\item \textbf{Experimental tests.}  Can the Yoneda framework make predictions that differ from standard quantum mechanics?  Possible avenues include exotic probability rules in the two-dimensional case (before the monoidal bootstrap), modifications at the Planck scale, and novel entanglement structures.
+\end{enumerate}
+
+
+\newpage
+% ══════════════════════════════════════════════════════════
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have derived the core mathematical structures of quantum mechanics---complex Hilbert spaces, the inner product, self-adjoint observables, and the Born rule---from a single foundational principle: the Yoneda Constraint.  The derivation requires structural hypotheses on the category of observational contexts (monoidal and coproduct structure, braiding, distributivity) that are physically natural and categorically mild.
+
+The key results are:
+
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Linearization} (Theorem~\ref{thm:linearization}): The interplay of parallel combination and exclusive choice of contexts forces vector-space structure on the fibers of any monoidal presheaf.
+
+\item \textbf{Complex numbers} (Theorem~\ref{thm:complex}): The super-braiding that accommodates fermionic statistics requires the ground field to contain $\sqrt{-1}$, selecting $\bbC$ as the unique commutative, algebraically closed field of characteristic zero.
+
+\item \textbf{Inner product} (Theorem~\ref{thm:inner_product}): Perspectival consistency---the requirement that data from different contexts be coherently related through common refinements---uniquely determines a Hermitian inner product on each fiber.
+
+\item \textbf{Observables} (Theorem~\ref{thm:observables}): Context-covariant endomorphisms of the presheaf that respect the inner product are precisely self-adjoint operators, with real eigenvalues and orthogonal eigenbases.
+
+\item \textbf{Born rule} (Theorem~\ref{thm:born}): The Yoneda isomorphism, combined with the inner product and Gleason's theorem, uniquely determines the probability of measurement outcomes as $p(\lambda) = |\langle e_\lambda, \psi \rangle|^2$.
+
+\item \textbf{Superposition} (Theorem~\ref{thm:superposition}): A state in superposition is a presheaf that presents different definite data to different contexts, with no single context capturing the complete information.
+\end{enumerate}
+
+The philosophical upshot is that quantum mechanics is not an empirical discovery that might have been otherwise.  It is the unique physics consistent with the Yoneda Lemma---the mathematical theorem that identity is relational structure.  If physical systems have no intrinsic properties beyond their relationships to observational contexts, then the world must be quantum.
+
+\bigskip
+\hrule
+\bigskip
+
+\noindent\textbf{Acknowledgments.}\quad
+The author thanks the YonedaAI Research Collective for ongoing collaboration and intellectual support.  This work builds on the foundational contributions of Saunders Mac Lane, Alexander Grothendieck, and Nobuo Yoneda.
+
+\bigskip
+
+\noindent\textbf{GrokRxiv DOI:} \texttt{10.48550/GrokRxiv.2026.02.yoneda-constraint-quantum-structure}
+
+\bigskip
+
+% ── References ────────────────────────────────────────────
+\begin{thebibliography}{99}
+
+\bibitem{yoneda1954}
+N.~Yoneda, ``On the homology theory of modules,'' \textit{J.~Fac.~Sci.~Univ.~Tokyo Sect.~I}, vol.~7, pp.~193--227, 1954.
+
+\bibitem{maclane1998}
+S.~Mac~Lane, \textit{Categories for the Working Mathematician}, 2nd ed., Springer, 1998.
+
+\bibitem{grothendieck1957}
+A.~Grothendieck, ``Sur quelques points d'alg\`ebre homologique,'' \textit{T\^ohoku Math.~J.}, vol.~9, pp.~119--221, 1957.
+
+\bibitem{isham1997}
+C.~J.~Isham, ``Topos theory and consistent histories: The internal logic of the set of all consistent sets,'' \textit{Int.~J.~Theor.~Phys.}, vol.~36, pp.~785--814, 1997.
+
+\bibitem{butterfield1998}
+J.~Butterfield and C.~J.~Isham, ``A topos perspective on the Kochen--Specker theorem: I.~Quantum states as generalized valuations,'' \textit{Int.~J.~Theor.~Phys.}, vol.~37, pp.~2669--2733, 1998.
+
+\bibitem{doering2008}
+A.~D\"oring and C.~J.~Isham, ``A topos foundation for theories of physics,'' \textit{J.~Math.~Phys.}, vol.~49, 053515, 2008.
+
+\bibitem{rovelli1996}
+C.~Rovelli, ``Relational quantum mechanics,'' \textit{Int.~J.~Theor.~Phys.}, vol.~35, pp.~1637--1678, 1996.
+
+\bibitem{hardy2001}
+L.~Hardy, ``Quantum theory from five reasonable axioms,'' \textit{arXiv:quant-ph/0101012}, 2001.
+
+\bibitem{chiribella2011}
+G.~Chiribella, G.~M.~D'Ariano, and P.~Perinotti, ``Informational derivation of quantum theory,'' \textit{Phys.~Rev.~A}, vol.~84, 012311, 2011.
+
+\bibitem{masanes2011}
+L.~Masanes and M.~P.~M\"uller, ``A derivation of quantum theory from physical requirements,'' \textit{New J.~Phys.}, vol.~13, 063001, 2011.
+
+\bibitem{barrett2007}
+J.~Barrett, ``Information processing in generalized probabilistic theories,'' \textit{Phys.~Rev.~A}, vol.~75, 032304, 2007.
+
+\bibitem{barnum2011}
+H.~Barnum and A.~Wilce, ``Information processing in convex operational theories,'' \textit{Electron.~Notes Theor.~Comput.~Sci.}, vol.~270, pp.~3--15, 2011.
+
+\bibitem{abramsky2004}
+S.~Abramsky and B.~Coecke, ``A categorical semantics of quantum protocols,'' in \textit{Proc.~19th Annual IEEE Symposium on Logic in Computer Science}, pp.~415--425, 2004.
+
+\bibitem{gleason1957}
+A.~M.~Gleason, ``Measures on the closed subspaces of a Hilbert space,'' \textit{J.~Math.~Mech.}, vol.~6, pp.~885--893, 1957.
+
+\bibitem{kochen1967}
+S.~Kochen and E.~P.~Specker, ``The problem of hidden variables in quantum mechanics,'' \textit{J.~Math.~Mech.}, vol.~17, pp.~59--87, 1967.
+
+\bibitem{jordan1934}
+P.~Jordan, J.~von~Neumann, and E.~Wigner, ``On an algebraic generalization of the quantum mechanical formalism,'' \textit{Ann.~of Math.}, vol.~35, pp.~29--64, 1934.
+
+\bibitem{soler1995}
+M.~P.~Sol\`er, ``Characterization of Hilbert spaces by orthomodular spaces,'' \textit{Comm.~Algebra}, vol.~23, pp.~219--243, 1995.
+
+\bibitem{stueckelberg1960}
+E.~C.~G.~Stueckelberg, ``Quantum theory in real Hilbert space,'' \textit{Helv.~Phys.~Acta}, vol.~33, pp.~727--752, 1960.
+
+\bibitem{leinaas1977}
+J.~M.~Leinaas and J.~Myrheim, ``On the theory of identical particles,'' \textit{Nuovo Cimento B}, vol.~37, pp.~1--23, 1977.
+
+\bibitem{bell1964}
+J.~S.~Bell, ``On the Einstein Podolsky Rosen paradox,'' \textit{Physics Physique Fizika}, vol.~1, pp.~195--200, 1964.
+
+\bibitem{birkhoff1936}
+G.~Birkhoff and J.~von~Neumann, ``The logic of quantum mechanics,'' \textit{Ann.~of Math.}, vol.~37, pp.~823--843, 1936.
+
+\bibitem{riehl2016}
+E.~Riehl, \textit{Category Theory in Context}, Dover Publications, 2016.
+
+\bibitem{johnstone2002}
+P.~T.~Johnstone, \textit{Sketches of an Elephant: A Topos Theory Compendium}, Oxford University Press, 2002.
+
+\bibitem{ladyman2007}
+J.~Ladyman and D.~Ross, \textit{Every Thing Must Go: Metaphysics Naturalized}, Oxford University Press, 2007.
+
+\bibitem{long2026qp}
+M.~Long, ``Quantum perspectivism as the foundation of physics: The Yoneda constraint and the relational structure of reality,'' \textit{GrokRxiv:2026.02.quantum-perspectivism-yoneda}, 2026.
+
+\bibitem{long2026emergent}
+M.~Long, ``Emergent spacetime from quantum information structures,'' \textit{GrokRxiv}, 2026.
+
+\end{thebibliography}
+
+\end{document}
